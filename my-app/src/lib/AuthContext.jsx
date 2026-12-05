@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
-import { getUserById, loginUser, registerUser } from './db';
+import { getMe, loginUser, logoutUser, registerUser } from './api';
+import * as storage from './storage';
 
-const SESSION_KEY = 'hydroverde_user_id';
+const TOKEN_KEY = 'hydroverde_token';
 const defaultAuthContext = {
-  user: /** @type {{ id: number, name: string } | null} */ (null),
+  user: /** @type {{ id: number, name: string, email: string } | null} */ (null),
+  token: /** @type {string | null} */ (null),
   loading: true,
   signIn: async () => {},
   signUp: async () => {},
@@ -15,33 +16,44 @@ const AuthContext = createContext(defaultAuthContext);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       try {
-        const id = await SecureStore.getItemAsync(SESSION_KEY);
-        if (id) setUser(await getUserById(Number(id)));
+        const saved = await storage.getItem(TOKEN_KEY);
+        if (saved) {
+          setUser(await getMe(saved));
+          setToken(saved);
+        }
+      } catch (e) {
+        if (e.status === 401) await storage.deleteItem(TOKEN_KEY);
       } finally {
         setLoading(false);
       }
     })();
   }, []);
 
-  const startSession = async (u) => {
-    await SecureStore.setItemAsync(SESSION_KEY, String(u.id));
+  const startSession = async ({ token: t, user: u }) => {
+    await storage.setItem(TOKEN_KEY, t);
+    setToken(t);
     setUser(u);
   };
 
   const signIn = async (credentials) => startSession(await loginUser(credentials));
   const signUp = async (details) => startSession(await registerUser(details));
   const signOut = async () => {
-    await SecureStore.deleteItemAsync(SESSION_KEY);
+    try {
+      if (token) await logoutUser(token);
+    } catch {}
+    await storage.deleteItem(TOKEN_KEY);
+    setToken(null);
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, token, loading, signIn, signUp, signOut }}>
       {children}
     </AuthContext.Provider>
   );
