@@ -3,10 +3,11 @@ import { Redirect, useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect, useState } from 'react';
-import SensorDashboard from '../components/SensorDashboard';
-import { useAuth } from '../lib/AuthContext';
-import { getRelayStates, setRelayStates } from '../lib/api';
-import { colors } from '../lib/theme';
+import SensorDashboard from '../../components/SensorDashboard';
+import SproutMark from '../../components/SproutMark';
+import { useAuth } from '../../lib/AuthContext';
+import { getRelayStates, setRelayStates } from '../../lib/api';
+import { colors } from '../../lib/theme';
  
 function getGreeting() {
   const hour = new Date().getHours();
@@ -20,8 +21,7 @@ export default function HomeScreen() {
   const { user, loading, token, signOut } = useAuth();
   const [waterPumpOn, setWaterPumpOn] = useState(false);
   const [reservoirFanOn, setReservoirFanOn] = useState(false);
-  const [phPumpOn, setPhPumpOn] = useState(false);
-  const [relayBusy, setRelayBusy] = useState<1 | 2 | 4 | null>(null);
+  const [relayBusy, setRelayBusy] = useState<1 | 2 | null>(null);
   const [relayError, setRelayError] = useState('');
 
   useEffect(() => {
@@ -34,7 +34,6 @@ export default function HomeScreen() {
           if (!active) return;
           setWaterPumpOn(Boolean(states.relay_1));
           setReservoirFanOn(Boolean(states.relay_2));
-          setPhPumpOn(Boolean(states.relay_4));
         })
         .catch(() => {});
     };
@@ -57,7 +56,7 @@ export default function HomeScreen() {
     router.replace('/auth/login');
   };
  
-  const toggleRelay = async (channel: 1 | 2 | 4, currentState: boolean, setState: (value: boolean) => void) => {
+  const toggleRelay = async (channel: 1 | 2, currentState: boolean, setState: (value: boolean) => void) => {
     if (!token || relayBusy !== null) return;
     const nextState = !currentState;
     setRelayBusy(channel);
@@ -74,13 +73,11 @@ export default function HomeScreen() {
   };
  
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <View style={styles.container}>
         <View style={styles.header}>
           <View style={styles.brand}>
-            <View style={styles.mark}>
-              <Ionicons name="water" size={20} color="#fff" />
-            </View>
+            <SproutMark />
             <Text style={styles.brandName}>HydroVerde</Text>
           </View>
  
@@ -98,14 +95,21 @@ export default function HomeScreen() {
           contentContainerStyle={styles.body}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.greeting}>{getGreeting()},</Text>
-          <Text style={styles.name}>{firstName}</Text>
+          <View style={styles.hero}>
+            <View style={styles.heroCopy}>
+              <Text style={styles.greeting}>{getGreeting()}, {firstName}</Text>
+              <Text accessibilityRole="header" style={styles.heroTitle}>Greenhouse overview</Text>
+            </View>
+            <View style={styles.heroIcon}>
+              <Ionicons name="leaf-outline" size={36} color={colors.onForestMuted} />
+            </View>
+          </View>
  
-          <Text style={styles.section}>Greenhouse status</Text>
+          <Text style={styles.section}>Sensor readings</Text>
           <SensorDashboard />
 
           <Pressable
-            onPress={() => router.push('/reports')}
+            onPress={() => router.navigate('/reports')}
             accessibilityRole="button"
             style={({ pressed }) => [styles.reportsButton, pressed && styles.reportsButtonPressed]}
           >
@@ -127,13 +131,13 @@ export default function HomeScreen() {
               <View style={styles.statusRow}>
                 <View style={[styles.statusDot, { backgroundColor: waterPumpOn ? colors.leaf : colors.muted }]} />
                 <Text style={[styles.controlStatus, { color: waterPumpOn ? colors.leaf : colors.muted }]}>
-                  {waterPumpOn ? 'TURNED ON' : 'TURNED OFF'}
+                  {waterPumpOn ? 'On' : 'Off'}
                 </Text>
               </View>
             </View>
             <Pressable
               onPress={() => toggleRelay(1, waterPumpOn, setWaterPumpOn)}
-              disabled={relayBusy !== null && relayBusy !== 1}
+              disabled={relayBusy !== null}
               accessibilityRole="button"
               accessibilityLabel={waterPumpOn ? 'Turn water pump off' : 'Turn water pump on'}
               style={({ pressed }) => [
@@ -155,13 +159,13 @@ export default function HomeScreen() {
               <View style={styles.statusRow}>
                 <View style={[styles.statusDot, { backgroundColor: reservoirFanOn ? colors.leaf : colors.muted }]} />
                 <Text style={[styles.controlStatus, { color: reservoirFanOn ? colors.leaf : colors.muted }]}>
-                  {reservoirFanOn ? 'TURNED ON' : 'TURNED OFF'}
+                  {reservoirFanOn ? 'On' : 'Off'}
                 </Text>
               </View>
             </View>
             <Pressable
               onPress={() => toggleRelay(2, reservoirFanOn, setReservoirFanOn)}
-              disabled={relayBusy !== null && relayBusy !== 2}
+              disabled={relayBusy !== null}
               accessibilityRole="button"
               accessibilityLabel={reservoirFanOn ? 'Turn reservoir fan off' : 'Turn reservoir fan on'}
               style={({ pressed }) => [
@@ -177,33 +181,6 @@ export default function HomeScreen() {
             </Pressable>
           </View>
 
-          <View style={styles.controls}>
-            <View style={styles.control}>
-              <Text style={styles.controlLabel}>pH Pump</Text>
-              <View style={styles.statusRow}>
-                <View style={[styles.statusDot, { backgroundColor: phPumpOn ? colors.leaf : colors.muted }]} />
-                <Text style={[styles.controlStatus, { color: phPumpOn ? colors.leaf : colors.muted }]}>
-                  {phPumpOn ? 'TURNED ON' : 'TURNED OFF'}
-                </Text>
-              </View>
-            </View>
-            <Pressable
-              onPress={() => toggleRelay(4, phPumpOn, setPhPumpOn)}
-              disabled={relayBusy !== null && relayBusy !== 4}
-              accessibilityRole="button"
-              accessibilityLabel={phPumpOn ? 'Turn pH pump off' : 'Turn pH pump on'}
-              style={({ pressed }) => [
-                styles.controlButton,
-                phPumpOn && styles.controlButtonActive,
-                pressed && styles.controlButtonPressed,
-                relayBusy === 4 && styles.controlButtonDisabled,
-              ]}
-            >
-              {relayBusy === 4
-                ? <ActivityIndicator size="small" color="#fff" />
-                : <Ionicons name="power" size={24} color="#fff" />}
-            </Pressable>
-          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -211,22 +188,14 @@ export default function HomeScreen() {
 }
  
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.bg },
-  container: { flex: 1, paddingHorizontal: 24, paddingTop: 12 },
+  safeArea: { flex: 1, backgroundColor: colors.canvas },
+  container: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  mark: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: colors.leaf,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   brandName: {
     fontSize: 20,
     fontWeight: '800',
@@ -242,9 +211,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoutPressed: { backgroundColor: colors.line },
-  body: { paddingTop: 24, paddingBottom: 40 },
+  body: { paddingTop: 18, paddingBottom: 40 },
   section: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
     color: colors.ink,
     marginTop: 28,
@@ -253,8 +222,8 @@ const styles = StyleSheet.create({
   reportsButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.mist,
-    borderRadius: 16,
+    backgroundColor: colors.bg,
+    borderRadius: 18,
     padding: 14,
     marginTop: 16,
     borderWidth: 1,
@@ -273,22 +242,35 @@ const styles = StyleSheet.create({
   reportsCopy: { flex: 1 },
   reportsTitle: { fontSize: 15, fontWeight: '700', color: colors.ink, marginBottom: 3 },
   reportsSubtitle: { fontSize: 12, color: colors.muted },
-  greeting: { fontSize: 22, color: colors.muted, fontWeight: '500' },
-  name: {
-    fontSize: 44,
-    fontWeight: '800',
-    color: colors.ink,
-    letterSpacing: -1,
-    marginTop: 2,
+  hero: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    backgroundColor: colors.forest,
+    borderRadius: 24,
+    padding: 20,
+  },
+  heroCopy: { flex: 1 },
+  greeting: { fontSize: 14, color: colors.onForestMuted, fontWeight: '600', marginBottom: 8 },
+  heroTitle: { fontSize: 29, color: colors.bg, fontWeight: '800', letterSpacing: -0.8 },
+  heroIcon: {
+    width: 58,
+    height: 58,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.forestAccent,
   },
   controls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 16,
-    borderRadius: 12,
-    backgroundColor: colors.mist,
-    marginTop: 16,
+    borderRadius: 18,
+    backgroundColor: colors.bg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    marginTop: 10,
   },
   control: {
     flex: 1,

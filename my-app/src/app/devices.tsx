@@ -75,14 +75,6 @@ export default function Devices() {
               color="#2196F3"
             />
             <DeviceCard
-              name="Nutrient Pump"
-              icon="flask"
-              online={deviceStatus.nutrient_pump.online}
-              lastActive={deviceStatus.nutrient_pump.lastActive}
-              health={deviceStatus.nutrient_pump.health}
-              color={colors.leaf}
-            />
-            <DeviceCard
               name="Air Pump"
               icon="wind"
               online={deviceStatus.air_pump.online}

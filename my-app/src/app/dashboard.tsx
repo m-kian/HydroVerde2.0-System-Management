@@ -3,6 +3,7 @@ import { Redirect, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect, useState } from 'react';
+import SproutMark from '../components/SproutMark';
 import { useAuth } from '../lib/AuthContext';
 import { colors } from '../lib/theme';
 import AnimatedButton from '../components/AnimatedButton';
@@ -78,9 +79,7 @@ export default function Dashboard() {
         <View style={styles.container}>
           <View style={styles.header}>
             <View style={styles.brand}>
-              <View style={styles.mark}>
-                <Ionicons name="water" size={20} color="#fff" />
-              </View>
+              <SproutMark />
               <Text style={styles.brandName}>HydroVerde</Text>
             </View>
             <Pressable
@@ -181,14 +180,6 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  mark: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: colors.leaf,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   brandName: {
     fontSize: 20,
     fontWeight: '800',

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect } from 'expo-router';
 import {
   Alert,
   Platform,
@@ -13,11 +13,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect, useMemo, useState } from 'react';
-import { useAuth } from '../lib/AuthContext';
-import { colors } from '../lib/theme';
-import { getReadingHistory } from '../lib/api';
-import { getSupabaseReadingHistory } from '../lib/supabase';
-import AnimatedButton from '../components/AnimatedButton';
+import { useAuth } from '../../lib/AuthContext';
+import { colors } from '../../lib/theme';
+import { getReadingHistory } from '../../lib/api';
+import { getSupabaseReadingHistory } from '../../lib/supabase';
+import AnimatedButton from '../../components/AnimatedButton';
 
 type ReportType = 'System Summary' | 'Sensor Analysis' | 'Device Activity';
 type DateRange = 'Last 24 hours' | 'Last 7 days' | 'Last 30 days';
@@ -84,7 +84,6 @@ function ReportToggle({
 }
 
 export default function Reports() {
-  const router = useRouter();
   const { user, loading, token } = useAuth();
   const [reportType, setReportType] = useState<ReportType>('System Summary');
   const [dateRange, setDateRange] = useState<DateRange>('Last 7 days');
@@ -291,28 +290,16 @@ export default function Reports() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <ScrollView style={styles.scrollView}>
         <View style={styles.container}>
-          <View style={styles.header}>
-            <Pressable
-              onPress={() => router.back()}
-              hitSlop={10}
-              style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
-            >
-              <Ionicons name="arrow-back" size={24} color={colors.ink} />
-            </Pressable>
-            <Text style={styles.title}>Reports</Text>
-            <View style={styles.placeholder} />
-          </View>
-
           <View style={styles.introCard}>
             <View style={styles.introIcon}>
-              <Ionicons name="document-text" size={28} color={colors.leaf} />
+              <Ionicons name="document-text-outline" size={26} color={colors.onForestMuted} />
             </View>
             <View style={styles.introCopy}>
-              <Text style={styles.introTitle}>Generate a new report</Text>
-              <Text style={styles.introText}>Choose what to include and export it in a shareable format.</Text>
+              <Text accessibilityRole="header" style={styles.introTitle}>Reports</Text>
+              <Text style={styles.introText}>Review and export greenhouse readings.</Text>
             </View>
           </View>
 
@@ -492,46 +479,29 @@ export default function Reports() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.bg },
+  safeArea: { flex: 1, backgroundColor: colors.canvas },
   scrollView: { flex: 1 },
-  container: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 32 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 24,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors.mist,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backButtonPressed: { backgroundColor: colors.line },
-  title: { fontSize: 24, fontWeight: '700', color: colors.ink, letterSpacing: -0.3 },
-  placeholder: { width: 40 },
+  container: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 },
   introCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.mist,
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: colors.forest,
+    borderRadius: 24,
+    padding: 20,
     marginBottom: 28,
   },
   introIcon: {
     width: 52,
     height: 52,
     borderRadius: 14,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.forestAccent,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
   },
   introCopy: { flex: 1 },
-  introTitle: { fontSize: 16, fontWeight: '700', color: colors.ink, marginBottom: 4 },
-  introText: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  introTitle: { fontSize: 29, fontWeight: '800', color: colors.bg, marginBottom: 4 },
+  introText: { fontSize: 14, color: colors.onForestMuted, lineHeight: 20 },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
