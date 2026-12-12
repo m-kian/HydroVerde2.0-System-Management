@@ -13,6 +13,7 @@ const SENSOR_TYPES = {
 
 const ACTUATOR_TYPES = {
   WATER_PUMP: 'water_pump',
+  NUTRIENT_PUMP: 'nutrient_pump',
   AIR_PUMP: 'air_pump',
   LED_LIGHT: 'led_light',
   FAN: 'fan',
@@ -41,6 +42,7 @@ let sensorData = {
 // Mock actuator states
 let actuatorStates = {
   water_pump: false,
+  nutrient_pump: false,
   air_pump: true,
   led_light: false,
   fan: false,
@@ -50,6 +52,7 @@ let actuatorStates = {
 // Device status
 let deviceStatus = {
   water_pump: { online: true, lastActive: '2 hours ago', health: 'Good' },
+  nutrient_pump: { online: true, lastActive: '5 hours ago', health: 'Good' },
   air_pump: { online: true, lastActive: 'Always on', health: 'Good' },
   led_light: { online: true, lastActive: '1 day ago', health: 'Good' },
   fan: { online: true, lastActive: '3 hours ago', health: 'Good' },

@@ -149,13 +149,15 @@ STATIC_URL = 'static/'
 
 
 # Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
+BREVO_SENDER_EMAIL = os.environ.get('BREVO_SENDER_EMAIL', '')
+BREVO_SENDER_NAME = os.environ.get('BREVO_SENDER_NAME', 'HydroVerde')
+DEFAULT_FROM_EMAIL = BREVO_SENDER_EMAIL or 'noreply@hydroverde.local'
+EMAIL_BACKEND = (
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG
+    else 'django.core.mail.backends.dummy.EmailBackend'
+)
 
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -177,3 +179,26 @@ CHANNEL_LAYERS = {'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}
 
 # Shared secret the ESP32 / gateway sends as X-Device-Key. Set a long random value in production.
 DEVICE_API_KEY = os.environ.get('DEVICE_API_KEY', 'dev-device-key')
+
+ALERT_LOW_WATER_THRESHOLD = float(os.environ.get('ALERT_LOW_WATER_THRESHOLD', '50'))
+ALERT_LOW_WATER_RECOVERY = float(os.environ.get('ALERT_LOW_WATER_RECOVERY', '80'))
+ALERT_HIGH_WATER_TEMP_C = float(os.environ.get('ALERT_HIGH_WATER_TEMP_C', '36'))
+ALERT_HIGH_HUMIDITY_PERCENT = float(os.environ.get('ALERT_HIGH_HUMIDITY_PERCENT', '90'))
+RESERVOIR_FAN_WATER_TEMP_C = float(os.environ.get('RESERVOIR_FAN_WATER_TEMP_C', '28'))
+EXHAUST_FAN_AIR_TEMP_C = float(os.environ.get('EXHAUST_FAN_AIR_TEMP_C', '35'))
+WATER_TEMPERATURE_DEVICE_IDS = tuple(
+    device_id.strip()
+    for device_id in os.environ.get('WATER_TEMPERATURE_DEVICE_IDS', 'water-sensor-1').split(',')
+    if device_id.strip()
+)
+TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')
+TELEGRAM_CHAT_ID = os.environ.get('TELEGRAM_CHAT_ID', '')
+TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '').strip().lstrip('@')
+TELEGRAM_WEBHOOK_SECRET = os.environ.get('TELEGRAM_WEBHOOK_SECRET', '')
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
+TELEGRAM_WEBHOOK_URL = os.environ.get(
+    'TELEGRAM_WEBHOOK_URL',
+    f"https://{RENDER_EXTERNAL_HOSTNAME}/api/auth/telegram/webhook/"
+    if RENDER_EXTERNAL_HOSTNAME
+    else '',
+)

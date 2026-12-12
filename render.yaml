@@ -6,7 +6,7 @@ services:
     region: singapore
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: python manage.py migrate --noinput && daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    startCommand: python manage.py migrate --noinput && (python manage.py set_telegram_webhook || echo "Telegram webhook setup skipped or failed; continuing startup.") && daphne -b 0.0.0.0 -p $PORT config.asgi:application
     healthCheckPath: /health/
     envVars:
       - key: DATABASE_URL
@@ -19,6 +19,34 @@ services:
         value: "0"
       - key: DEVICE_API_KEY
         generateValue: true
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: HydroVerde
+      - key: ALERT_LOW_WATER_THRESHOLD
+        value: "50"
+      - key: ALERT_LOW_WATER_RECOVERY
+        value: "80"
+      - key: ALERT_HIGH_WATER_TEMP_C
+        value: "36"
+      - key: ALERT_HIGH_HUMIDITY_PERCENT
+        value: "90"
+      - key: RESERVOIR_FAN_WATER_TEMP_C
+        value: "28"
+      - key: EXHAUST_FAN_AIR_TEMP_C
+        value: "30"
+      - key: WATER_TEMPERATURE_DEVICE_IDS
+        value: water-sensor-1
 
 databases:
   - name: hydroverde-db

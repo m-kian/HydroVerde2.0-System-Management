@@ -3,7 +3,6 @@ import { Redirect, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect, useState } from 'react';
-import SproutMark from '../components/SproutMark';
 import { useAuth } from '../lib/AuthContext';
 import { colors } from '../lib/theme';
 import AnimatedButton from '../components/AnimatedButton';
@@ -79,7 +78,9 @@ export default function Dashboard() {
         <View style={styles.container}>
           <View style={styles.header}>
             <View style={styles.brand}>
-              <SproutMark />
+              <View style={styles.mark}>
+                <Ionicons name="water" size={20} color="#fff" />
+              </View>
               <Text style={styles.brandName}>HydroVerde</Text>
             </View>
             <Pressable
@@ -104,7 +105,6 @@ export default function Dashboard() {
           <Text style={styles.sectionTitle}>System Overview</Text>
           <View style={styles.statsGrid}>
             <StatCard icon="water" label="Water Level" value={Math.round(sensorData.water_level)} unit="%" color="#2196F3" />
-            <StatCard icon="flask" label="pH Level" value={sensorData.ph_level.toFixed(1)} unit="" color="#9C27B0" />
             <StatCard icon="thermometer" label="Temperature" value={sensorData.temperature.toFixed(1)} unit="°C" color="#FF5722" />
             <StatCard icon="leaf" label="Nutrients" value={Math.round(sensorData.nutrient_level)} unit="%" color={colors.leaf} />
           </View>
@@ -180,6 +180,14 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  mark: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: colors.leaf,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   brandName: {
     fontSize: 20,
     fontWeight: '800',

@@ -1,19 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../lib/theme';
 import { useSensors } from '../lib/useSensors';
 
 const STALE_AFTER_MS = 2 * 60 * 1000;
-
-const SAMPLE_READING = {
-  device_id: 'Demo greenhouse',
-  ph: 6.4,
-  temperature: 24.8,
-  humidity: 68,
-  water_level: 76,
-  shade_net_active: false,
-};
 
 const fmt = (v, digits = 0) => (v == null || Number.isNaN(Number(v)) ? '--' : Number(v).toFixed(digits));
 
@@ -33,25 +24,22 @@ function useNow(intervalMs = 1000) {
   return now;
 }
 
-function Card({ icon, label, value, unit }) {
-  const hasReading = value !== '--';
+function Card({ icon, label, value, unit, active }) {
   return (
     <View style={styles.card}>
-      <View style={styles.iconTile}>
-        <Ionicons name={icon} size={20} color={colors.leafDark} />
-      </View>
+      <Ionicons name={icon} size={22} color={active === false ? colors.muted : colors.leaf} />
       <Text style={styles.label}>{label}</Text>
-      <Text style={hasReading ? styles.value : styles.missing}>
-        {hasReading ? value : 'No reading'}
-        {hasReading && unit ? <Text style={styles.unit}> {unit}</Text> : null}
+      <Text style={styles.value}>
+        {value}
+        {unit ? <Text style={styles.unit}> {unit}</Text> : null}
       </Text>
     </View>
   );
 }
 
-function LiveBadge({ live, stale, preview }) {
-  const color = preview ? colors.leafDark : !live ? colors.muted : stale ? colors.error : colors.leaf;
-  const text = preview ? 'Sample data' : !live ? 'Offline' : stale ? 'No new data' : 'Live';
+function LiveBadge({ live, stale }) {
+  const color = !live ? colors.muted : stale ? colors.error : colors.leaf;
+  const text = !live ? 'Offline' : stale ? 'No new data' : 'Live';
   return (
     <View style={[styles.badge, { borderColor: color }]}>
       <View style={[styles.dot, { backgroundColor: color }]} />
@@ -61,25 +49,11 @@ function LiveBadge({ live, stale, preview }) {
 }
 
 export default function SensorDashboard() {
-  const { reading, live } = useSensors();
-  const [previewTime, setPreviewTime] = useState(null);
+  const { reading: r, live } = useSensors();
   const now = useNow();
-  const preview = __DEV__ && previewTime !== null;
-  const r = preview ? { ...SAMPLE_READING, created_at: previewTime } : reading;
-  const previewButton = __DEV__ ? (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => setPreviewTime(preview ? null : Date.now())}
-      style={({ pressed }) => [styles.previewButton, pressed && styles.previewButtonPressed]}
-    >
-      <Text style={styles.previewButtonText}>{preview ? 'Show real readings' : 'Preview sample data'}</Text>
-    </Pressable>
-  ) : null;
-
   if (!r) {
     return (
       <View>
-        {previewButton}
         <LiveBadge live={live} stale={false} />
         <Text style={styles.empty}>Waiting for sensor data…</Text>
       </View>
@@ -87,41 +61,29 @@ export default function SensorDashboard() {
   }
 
   const age = now - new Date(r.created_at).getTime();
-  const stale = !preview && age > STALE_AFTER_MS;
+  const stale = age > STALE_AFTER_MS;
 
   return (
     <View>
-      {previewButton}
       <View style={styles.statusRow}>
-        <LiveBadge live={live} stale={stale} preview={preview} />
-        <Text style={[styles.stamp, stale && { color: colors.error }]}>
-          {preview ? 'Preview opened' : `Updated ${ago(age)}`} · {new Date(r.created_at).toLocaleTimeString()}
-        </Text>
+        <LiveBadge live={live} stale={stale} />
+        {r.device_id ? <Text style={styles.device}>{r.device_id}</Text> : null}
       </View>
-      {r.device_id ? <Text style={styles.device}>{r.device_id}</Text> : null}
-      <View style={styles.cardRow}>
-        <Card icon="flask-outline" label="pH" value={fmt(r.ph, 2)} />
+      <View style={styles.grid}>
         <Card icon="thermometer-outline" label="Temperature" value={fmt(r.temperature, 1)} unit="°C" />
-      </View>
-      <View style={styles.cardRow}>
+        <Card icon="thermometer-outline" label="Water temperature" value={fmt(r.water_temperature, 1)} unit="°C" />
         <Card icon="water-outline" label="Humidity" value={fmt(r.humidity)} unit="%" />
         <Card icon="beaker-outline" label="Water level" value={fmt(r.water_level)} unit="%" />
       </View>
-      <View style={[styles.card, styles.wide]}>
-        <View style={styles.iconTile}>
-          <Ionicons name="umbrella-outline" size={20} color={colors.leafDark} />
-        </View>
-        <Text style={[styles.label, styles.motorLabel]}>Shade net motor</Text>
-        <Text style={[styles.motorValue, r.shade_net_active && { color: colors.leafDark }]}>
-          {r.shade_net_active == null ? 'No reading' : r.shade_net_active ? 'Active' : 'Inactive'}
-        </Text>
-      </View>
+      <Text style={[styles.stamp, stale && { color: colors.error }]}>
+        Updated {ago(age)} · {new Date(r.created_at).toLocaleTimeString()}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  statusRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, justifyContent: 'space-between', marginBottom: 8 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -134,29 +96,20 @@ const styles = StyleSheet.create({
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
   badgeText: { fontSize: 12, fontWeight: '700' },
-  device: { fontSize: 12, color: colors.muted, fontWeight: '600', marginBottom: 4 },
-  cardRow: { flexDirection: 'row', gap: 12, marginTop: 12 },
+  device: { fontSize: 12, color: colors.muted, fontWeight: '600' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   card: {
-    flex: 1,
-    minWidth: 0,
-    backgroundColor: colors.bg,
+    width: '48%',
+    backgroundColor: colors.mist,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 20,
-    padding: 14,
+    borderRadius: 16,
+    padding: 16,
     gap: 4,
   },
-  wide: { flex: 0, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 12 },
-  iconTile: { width: 38, height: 38, borderRadius: 13, backgroundColor: colors.mist, alignItems: 'center', justifyContent: 'center' },
-  motorLabel: { flexGrow: 1 },
-  motorValue: { fontSize: 14, fontWeight: '700', color: colors.muted },
   label: { fontSize: 13, color: colors.muted, fontWeight: '600' },
-  value: { fontSize: 30, fontWeight: '800', color: colors.ink, fontVariant: ['tabular-nums'] },
-  missing: { fontSize: 15, fontWeight: '600', color: colors.muted },
+  value: { fontSize: 28, fontWeight: '800', color: colors.ink },
   unit: { fontSize: 16, fontWeight: '600', color: colors.muted },
-  stamp: { fontSize: 12, color: colors.muted },
+  stamp: { marginTop: 12, fontSize: 12, color: colors.muted, textAlign: 'center' },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 12 },
-  previewButton: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 44, marginBottom: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.mist },
-  previewButtonPressed: { backgroundColor: colors.line },
-  previewButtonText: { color: colors.leafDark, fontSize: 14, fontWeight: '700' },
 });
