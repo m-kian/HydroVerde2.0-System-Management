@@ -1,7 +1,6 @@
 // Replaces db.js. Talks to the Django backend.
-// Set EXPO_PUBLIC_API_URL in .env, e.g. http://192.168.1.10:8000/api
-// (Android emulator: http://10.0.2.2:8000/api — physical phone: your PC's LAN IP)
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8000/api';
+// Override EXPO_PUBLIC_API_URL for local development or a different backend.
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://hydroverde-api.onrender.com/api';
 const AUTH_REQUEST_TIMEOUT_MS = 90_000;
 
 function firstError(data) {
